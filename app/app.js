@@ -1,14 +1,21 @@
 // DealCheck — render, search, filter, sort. Plain ES module, no framework.
 import { CHECKED, DEALS, SOURCES, CATEGORIES, STORES, VERDICT_LABEL, money, compareGroups } from "./data.js";
 import { EXTRA_CHECKED, EXTRA_DEALS, EXTRA_SOURCES, EXTRA_CATEGORIES, EXTRA_STORES } from "./data-extra.js";
+import { V3_CHECKED, V3_DEALS, V3_SOURCES, V3_STORES } from "./data-v3.js";
 
 // v2 merges the evening's 48 new deals into the v1 lists in place, so every
-// render, filter and compare below sees all 85 deals without re-typing the
+// render, filter and compare below sees all 86 deals without re-typing the
 // v1 code: the imported arrays are the same objects compareGroups() reads.
 DEALS.push(...EXTRA_DEALS);
 Object.assign(SOURCES, EXTRA_SOURCES);
 CATEGORIES.push(...EXTRA_CATEGORIES);
 STORES.push(...EXTRA_STORES);
+
+// v3 merges the Nov 28 morning's 143 new deals the same way, so every
+// render, filter and compare sees all 229 deals.
+DEALS.push(...V3_DEALS);
+Object.assign(SOURCES, V3_SOURCES);
+STORES.push(...V3_STORES);
 
 const app = document.getElementById("app");
 
@@ -144,7 +151,7 @@ function renderHome() {
   const count = document.getElementById("count");
   const draw = () => {
     const list = filtered();
-    count.textContent = `Showing ${list.length} of ${DEALS.length} deals — ${DEALS.length - EXTRA_DEALS.length} checked ${CHECKED}, ${EXTRA_DEALS.length} more checked ${EXTRA_CHECKED}.`;
+    count.textContent = `Showing ${list.length} of ${DEALS.length} deals — ${DEALS.length - EXTRA_DEALS.length - V3_DEALS.length} checked ${CHECKED}, ${EXTRA_DEALS.length} more checked ${EXTRA_CHECKED}, ${V3_DEALS.length} more checked ${V3_CHECKED}.`;
     grid.innerHTML = list.length
       ? list.map(cardHTML).join("")
       : `<p class="empty">No deals match. Try clearing the search or a filter.</p>`;
@@ -210,9 +217,9 @@ function renderMethod() {
   app.innerHTML = `<article class="method">
     <h2>How we check a deal</h2>
     <ol>
-      <li><b>Find it in a deals source that names the store.</b> Every deal here was read on Nov 27, 2026 from a named roundup — 9to5Mac, CNN Underscored, ComicBook.com, Mashable, Yahoo Shopping, DealNews, Niche Tech Work, BuzzFeed Shopping, a Kohl's guide, Clark Deals, Tasting Table, Slickdeals, 9to5Toys, Bob Vila, Popular Science, ToolGuyd, or a Sephora guide — that lists the product, the store, and both prices.</li>
+      <li><b>Find it in a deals source that names the store.</b> Every deal here was read on Nov 27–28, 2026 from a named roundup — 9to5Mac, CNN Underscored, ComicBook.com, Mashable, Yahoo Shopping, DealNews, Niche Tech Work, BuzzFeed Shopping, a Kohl's guide, Clark Deals, Tasting Table, Slickdeals, 9to5Toys, Bob Vila, Popular Science, ToolGuyd, a Sephora guide, The Shortcut, techresearchonline, Tom's Guide, theworlddata, a Macy's guide, a Wayfair guide, Newegg's own Black Friday release, DealNews' Ulta and LEGO pages, USA Today, Consumer Queen, starwars-fans.com, or dishtsai — that lists the product, the store, and both prices. Three deals were re-checked on the morning of Nov 28 and their prices updated (AirPods Pro 3 at Amazon and Target, MacBook Air M5 at Amazon).</li>
       <li><b>Check the maths.</b> The % off is (usual − sale) ÷ usual. If the two prices don't add up to the claimed discount, the deal doesn't make the page.</li>
-      <li><b>Judge whether it is really a deal.</b> NEW LOW means the lowest price tracked. STRONG DEAL means a real cut. ROUTINE means a small cut, or a price that was lower before (the iPad launched at $349 — today's $379 is above launch). INFLATED LIST means the “was” price is puffed up (the Samsung 990 PRO averaged about $213, not $639.99).</li>
+      <li><b>Judge whether it is really a deal.</b> NEW LOW means the lowest price tracked. STRONG DEAL means a real cut. ROUTINE means a small cut, or a price that was lower before (the iPad launched at $349 — today's $379 is above launch). INFLATED LIST means the “was” price is puffed up (the Samsung 990 PRO averaged about $213, not $639.99). Macy's and Wayfair price against their own regular prices, which run high — the % off is theirs, but the dollar saving and the sale price itself are what counts, and two Wayfair rugs are marked ROUTINE for exactly that reason.</li>
       <li><b>Compare across stores.</b> Where the same product is on sale twice, both listings stay up and the cheaper one is marked — see “Same product, two prices”.</li>
       <li><b>Show the receipts.</b> Every card names when the price was checked and the source it was read in, with a link to that source.</li>
     </ol>
